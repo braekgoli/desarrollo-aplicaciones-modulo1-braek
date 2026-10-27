@@ -1,0 +1,73 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">🎮 Catálogo de Videojuegos PS5</h3>
+        <p class="text-muted mb-0">Conectado con el rol de: <span class="badge bg-primary">{{ rol }}</span></p>
+    </div>
+</div>
+<hr>
+
+<!-- Botones de filtro por Categorías -->
+<div class="mb-4">
+    <span class="fw-bold me-2">Categorías:</span>
+    <button class="btn btn-dark btn-sm me-1 mb-1 btn-filtro" onclick="filtrarCategoria('Todas', this)">
+        Todas
+    </button>
+    {% for cat in categorias %}
+        <button class="btn btn-outline-dark btn-sm me-1 mb-1 btn-filtro" onclick="filtrarCategoria('{{ cat }}', this)">
+            {{ cat }}
+        </button>
+    {% endfor %}
+</div>
+
+<!-- Grilla de Tarjetas de Videojuegos -->
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+    {% for juego in videojuegos %}
+        <div class="col tarjeta-juego" data-categoria="{{ juego.categoria }}">
+            <div class="card h-100 shadow-sm border-0">
+                <!-- Imagen de portada del videojuego -->
+                <img src="{{ juego.imagen }}" class="card-img-top" alt="{{ juego.titulo }}" style="height: 200px; object-fit: cover;">
+                
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary">{{ juego.plataforma }}</span>
+                        <span class="badge bg-secondary">{{ juego.categoria }}</span>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ juego.titulo }}</h5>
+                    <p class="card-text text-secondary" style="font-size: 0.92rem; text-align: justify;">
+                        <strong>Sinopsis:</strong> {{ juego.sinopsis }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Script para filtrar los videojuegos por categoría sin recargar la página -->
+<script>
+    function filtrarCategoria(categoriaSeleccionada, botonPresionado) {
+        const tarjetas = document.querySelectorAll('.tarjeta-juego');
+        const botones = document.querySelectorAll('.btn-filtro');
+
+        // Cambiar el estilo del botón activo
+        botones.forEach(btn => {
+            btn.classList.remove('btn-dark');
+            btn.classList.add('btn-outline-dark');
+        });
+        botonPresionado.classList.remove('btn-outline-dark');
+        botonPresionado.classList.add('btn-dark');
+
+        // Mostrar u ocultar juegos según la categoría
+        tarjetas.forEach(tarjeta => {
+            const categoriaJuego = tarjeta.getAttribute('data-categoria');
+            if (categoriaSeleccionada === 'Todas' || categoriaJuego === categoriaSeleccionada) {
+                tarjeta.style.display = 'block';
+            } else {
+                tarjeta.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

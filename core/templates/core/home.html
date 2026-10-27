@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h3>Inicio</h3>
+<hr>
+
+{% if request.user.is_authenticated %}
+    <h4>Bienvenido(a) {{ user.username | upper }}</h4>
+    <p class="badge bg-dark fs-6">Rol actual: {{ rol }}</p>
+{% else %}
+    <h4>Bienvenido(a) al Sistema</h4>
+    <p class="badge bg-secondary fs-6">Rol actual: {{ rol }}</p>
+{% endif %}
+
+<!-- Vista adaptada según los 4 roles que pide el profesor (Punto B.8) -->
+{% if rol == 'Administrador' %}
+    <div class="alert alert-danger mt-3">
+        <h5>Vista de Administrador</h5>
+        <p>Tienes todos los privilegios del sistema y acceso a la administración de base de datos.</p>
+        <a href="/admin/" class="btn btn-danger btn-sm">Ir al Django Admin</a>
+    </div>
+{% elif rol == 'Gestor' %}
+    <div class="alert alert-info mt-3">
+        <h5>Vista de Gestor</h5>
+        <p>Tienes permisos de supervisión y gestión de módulos del proyecto.</p>
+    </div>
+{% elif rol == 'Usuario' %}
+    <div class="alert alert-success mt-3">
+        <h5>Vista de Usuario Registrado</h5>
+        <p>Se te asignó el rol de <strong>Usuario</strong> automáticamente al registrarte. Ya puedes entrar a la sección de Productos.</p>
+    </div>
+{% else %}
+    <div class="alert alert-secondary mt-3">
+        <h5>Vista de Visitante</h5>
+        <p>Estás viendo la página pública. <a href="{% url 'login' %}">Inicia sesión</a> o <a href="{% url 'register' %}">regístrate</a> para acceder al contenido privado.</p>
+    </div>
+{% endif %}
+{% endblock %}
