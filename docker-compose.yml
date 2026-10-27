@@ -1,0 +1,22 @@
+version: '3.9'
+
+services:
+  # Contenedor para el Backend con Python y Django
+  backend:
+    build: .
+    container_name: django_app
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+
+  # Contenedor para el entorno de Frontend con Vite.js (Parte B.1)
+  vite_frontend:
+    image: node:20-alpine
+    container_name: vite_server
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "5173:5173"
+    tty: true
