@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,28 +32,34 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'crispy_forms',                  # Librería para formularios con diseño (Video 2)
-    'crispy_bootstrap5',             # Estilo Bootstrap 5 para los formularios (Video 2)
+    'crispy_forms',                  # Librería para formularios con diseño (Módulo I)
+    'crispy_bootstrap5',             # Estilo Bootstrap 5 para los formularios (Módulo I)
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'core',                          # Nuestra app de inicio, login y registro (Videos 1 y 2)
-    'accounts.apps.AccountsConfig',  # Nuestra app de perfiles y roles con signals (Video 3)
+    'corsheaders',                   # Seguridad CORS para conectar el Backend con Vite.js (Módulo II)
+    'rest_framework',                # Django REST Framework para creación de APIs REST (Módulo II)
+    'drf_spectacular',               # Documentación automática OpenAPI/Swagger de las APIs (Módulo II)
+    'core',                          # App de inicio, login y registro (Módulo I)
+    'accounts.apps.AccountsConfig',  # App de perfiles y roles con signals (Módulo I)
+    'catalogo',                      # App de catálogo de videojuegos PS5 expuesta como API CRUD (Módulo II)
 ]
 
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',  # Debe ir antes de CommonMiddleware para validar orígenes CORS
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',  # <-- LÍNEA CORREGIDA
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
 
 ROOT_URLCONF = 'config.urls'
 
@@ -127,16 +134,55 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-import os
+# --- CONFIGURACIÓN MÓDULO I ---
 
-# Configuración de Crispy Forms con Bootstrap 5 (Video 2)
+# Configuración de Crispy Forms con Bootstrap 5
 CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
-# Redirección automática al iniciar y cerrar sesión (Video 1)
+# Redirección automática al iniciar y cerrar sesión
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 
-# Configuración para guardar las imágenes de perfil de los usuarios (Video 3)
+# Configuración para guardar las imágenes de perfil de los usuarios
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# --- CONFIGURACIÓN MÓDULO II: API REST, SEGURIDAD CORS Y DOCUMENTACIÓN ---
+
+# Seguridad CORS: autoriza únicamente al servidor Frontend de Vite.js a consumir esta API
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+# Configuración global de Django REST Framework (Esquema, Autenticación y Seguridad)
+REST_FRAMEWORK = {
+    # Motor para generar la documentación interactiva OpenAPI/Swagger
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Métodos de autenticación soportados por la API
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+    # Permisos de acceso para pruebas del CRUD desde el cliente Vite.js en desarrollo
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.AllowAny',
+    ],
+    # Limitación de peticiones (Throttling) como medida de seguridad contra abusos o ataques DoS
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/hour',
+        'user': '1000/hour',
+    },
+}
+
+# Metadatos visibles en la interfaz de Documentación de la API (/api/docs/)
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API REST - Catálogo de Videojuegos PS5',
+    'DESCRIPTION': 'Documentación interactiva de los endpoints CRUD y gestión del sistema (Módulo II).',
+    'VERSION': '1.0.0',
+}
