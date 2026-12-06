@@ -40,6 +40,27 @@ graph TD
    * Implementación secuencial y documentada del código fuente detallada en los archivos de este repositorio.
    # Desarrollo de Aplicaciones I - Módulo I
 
+
+   ---
+
+## 🚀 Módulo II: Arquitectura API REST (DRF) y Frontend Desacoplado (Vite.js)
+
+![Infografía Módulo II - Apps y API REST](./infografia_modulo2.png)
+
+### 1. Aplicación `catalogo` convertida en API REST (Django REST Framework)
+* **Modelo (`catalogo/models.py`):** Entidad `Videojuego` persistida en SQLite con título, plataforma, categoría, URL de portada, sinopsis, disponibilidad y fecha de creación.
+* **Serialización y Validación (`catalogo/serializers.py`):** `VideojuegoSerializer` convierte los objetos del ORM a formato JSON y valida la integridad de los campos.
+* **Operaciones CRUD (`catalogo/views.py` y `catalogo/urls.py`):** Implementación de `ModelViewSet` y `DefaultRouter`, exponiendo automáticamente los endpoints `GET`, `POST`, `PUT`, `PATCH` y `DELETE` en `/api/v1/videojuegos/`.
+
+### 2. Seguridad y Documentación de la API
+* **Seguridad CORS (`django-cors-headers`):** Restricción de orígenes cruzados permitiendo únicamente peticiones desde el servidor Frontend autorizado (`http://localhost:5173`).
+* **Control de tráfico (Throttling):** Límite de peticiones por hora para usuarios anónimos y autenticados configurado en `REST_FRAMEWORK`.
+* **Documentación Interactiva (`drf-spectacular`):** Esquema OpenAPI y consola Swagger UI autogenerada en `/api/docs/`.
+
+### 3. Frontend en Vite.js + React (`/client`)
+* Consumo asíncrono de la API REST mediante **Axios** (`src/api/videojuegos.api.js`).
+* Enrutamiento SPA con **React Router**, validación de formularios con **React Hook Form** y alertas visuales con **React Hot Toast**.
+
 * **Autor:** Braek Golindano | **C.I:** 31.438.110
 * **Subproyecto:** Desarrollo de Aplicaciones I | **Sección:** T-01
 * **Profesor:** Rafael Alexander, Barrios Rojas
